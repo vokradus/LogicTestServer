@@ -1,10 +1,14 @@
 import os
 import urllib.parse
-from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from socketserver import ThreadingMixIn
 
 # Папка, куда скрипты будут сохранять результаты работы
 STORAGE_DIR = os.path.abspath("./server_storage")
 os.makedirs(STORAGE_DIR, exist_ok=True)
+
+class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True  # чтобы потоки корректно завершались при остановке сервера
 
 class Server:
     port = 8000
@@ -90,14 +94,3 @@ class AutomationFileHandler(BaseHTTPRequestHandler):
                 self.send_error(500, f"Server error: {e}")
         else:
             self.send_error(404, "Unknown endpoint")
-
-
-def run(port=8000):
-    server_address = ('', port)
-    httpd = HTTPServer(server_address, AutomationFileHandler)
-    print(f"🤖 Автоматический файловый сервер запущен на порту {port}...")
-    print(f"Директория хранения: {STORAGE_DIR}")
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print("\nСервер остановлен.")
